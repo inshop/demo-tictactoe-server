@@ -1,0 +1,29 @@
+name: CI
+
+on: push
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install
+      - name: Format
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unused files and exports
+        run: npm run knip
+      - name: Structure
+        run: npm run check:structure
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Smoke
+        run: npm run smoke
