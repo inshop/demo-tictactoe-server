@@ -16,6 +16,8 @@ npm run start:dev
 
 The server listens on port 3001. Check it with `curl http://localhost:3001/health`, which answers `{"status":"ok"}`.
 
+Routes: `POST /players` (returns a token), then with `Authorization: Bearer <token>` `POST /games`, `POST /games/:id/join` and `GET /games/:id`. See `docs/protocol.md`.
+
 ## Checks
 
 CI job `checks` runs these commands, in this order:
