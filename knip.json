@@ -2,5 +2,11 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": ["src/main.ts", "scripts/*.mjs", "test/**/*.e2e-spec.ts"],
   "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.mjs"],
-  "ignoreDependencies": ["reflect-metadata", "rxjs"]
+  "ignoreDependencies": [
+    "reflect-metadata",
+    "rxjs",
+    "better-sqlite3",
+    "class-validator",
+    "class-transformer"
+  ]
 }

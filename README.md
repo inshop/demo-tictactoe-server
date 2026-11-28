@@ -5,7 +5,7 @@ The NestJS server of the tic-tac-toe demo, written in TypeScript. Its layers and
 ## Setup
 
 1. Use Node 24: `nvm use` reads `.nvmrc`.
-2. Install the dependencies: `npm install`.
+2. Install the dependencies: `npm ci`.
 3. Copy the settings: `cp .env.example .env`. `.env.example` explains each setting.
 
 ## Run locally
