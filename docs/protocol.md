@@ -49,6 +49,20 @@ Seats the caller as O and makes the game active. The creator joining their own g
 - Response: `200` with the game state.
 - Errors: `401`; `404` for an unknown game.
 
+### GET /stats/players
+
+No token needed. Counts finished games only; abandoned, waiting and active games count in no number.
+
+- Response: `200` with `[{ "id", "name", "played", "wins", "losses", "draws" }]` for every player, ordered by wins descending, then name.
+
+### GET /stats/games
+
+No token needed. Lists finished and abandoned games, newest first.
+
+- Request: query `limit`, an integer from 1 to 100, default 20.
+- Response: `200` with `[{ "id", "xName", "oName": string | null, "status": "finished" | "abandoned", "result": "win" | "draw" | null, "winnerName": string | null, "finishedAt": ISO text }]`.
+- Errors: `400` for a `limit` that is not an integer from 1 to 100.
+
 ## Socket
 
 Not built yet. The realtime task adds it here.

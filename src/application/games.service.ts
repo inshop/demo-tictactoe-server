@@ -10,8 +10,8 @@ import type { Mark } from '../domain/board';
 import { createBoard } from '../domain/board';
 import { applyMove } from '../domain/move';
 import { GameEntity } from '../persistence/game.entity';
-import type { PlayerEntity } from '../persistence/player.entity';
 import { Clock } from './clock';
+import type { Player } from './players.service';
 
 const WITH_PLAYERS = { xPlayer: true, oPlayer: true };
 
@@ -23,7 +23,7 @@ export class GamesService {
     private readonly clock: Clock,
   ) {}
 
-  async create(player: PlayerEntity): Promise<GameEntity> {
+  async create(player: Player): Promise<GameEntity> {
     const game = await this.games.save(
       this.games.create({
         xPlayer: player,
@@ -51,7 +51,7 @@ export class GamesService {
     return game;
   }
 
-  async join(id: string, player: PlayerEntity): Promise<GameEntity> {
+  async join(id: string, player: Player): Promise<GameEntity> {
     const game = await this.get(id);
     if (game.xPlayer.id === player.id) {
       return game;

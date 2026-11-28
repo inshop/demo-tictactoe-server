@@ -34,7 +34,7 @@ Today: all four settings are read; `PORT`, `WEB_ORIGIN` and `DATABASE_PATH` are 
 
 One path: controllers live in `src/transport` and are registered in `HttpApiModule`. CORS is set only through `applyCors` in `src/transport/cors.ts`, which allows `WEB_ORIGIN` and no other origin. The contract is in `docs/protocol.md`.
 
-Today: `GET /health`, `POST /players`, `POST /games`, `POST /games/:id/join` and `GET /games/:id`. Game reads and writes go only through `GamesService`, and `move` is the one path for moves.
+Today: `GET /health`, `POST /players`, `POST /games`, `POST /games/:id/join`, `GET /games/:id`, `GET /stats/players` and `GET /stats/games`. Game reads and writes go only through `GamesService`, and `move` is the one path for moves. Stats reads go only through `StatsService`.
 
 ### Persistence and migrations
 

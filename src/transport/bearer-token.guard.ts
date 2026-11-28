@@ -5,14 +5,13 @@ import {
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common';
-import { PlayersService } from '../application/players.service';
-import type { PlayerEntity } from '../persistence/player.entity';
+import { PlayersService, type Player } from '../application/players.service';
 
 const BEARER = /^Bearer (\S+)$/;
 
 interface AuthenticatedRequest {
   headers: { authorization?: string };
-  player?: PlayerEntity;
+  player?: Player;
 }
 
 @Injectable()
@@ -32,6 +31,6 @@ export class BearerTokenGuard implements CanActivate {
 }
 
 export const CurrentPlayer = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): PlayerEntity | undefined =>
+  (_data: unknown, context: ExecutionContext): Player | undefined =>
     context.switchToHttp().getRequest<AuthenticatedRequest>().player,
 );

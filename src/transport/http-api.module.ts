@@ -4,10 +4,16 @@ import { ServicesModule } from '../application/services.module';
 import { GamesController } from './games.controller';
 import { HealthController } from './health.controller';
 import { PlayersController } from './players.controller';
+import { StatsController } from './stats.controller';
 
 @Module({
   imports: [ServicesModule],
-  controllers: [HealthController, PlayersController, GamesController],
+  controllers: [
+    HealthController,
+    PlayersController,
+    GamesController,
+    StatsController,
+  ],
   providers: [
     {
       provide: APP_PIPE,

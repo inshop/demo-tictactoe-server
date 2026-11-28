@@ -5,6 +5,8 @@ import { PlayerEntity } from '../persistence/player.entity';
 import { Clock } from './clock';
 import { createToken, hashToken } from './token';
 
+export type Player = Pick<PlayerEntity, 'id' | 'name'>;
+
 @Injectable()
 export class PlayersService {
   constructor(

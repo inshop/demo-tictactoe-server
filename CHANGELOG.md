@@ -8,4 +8,5 @@
 - SQLite persistence through TypeORM and better-sqlite3 at `DATABASE_PATH`, with the `players` and `games` tables.
 - Migrations run at startup, and `synchronize` is off.
 - Game rules in `src/domain`: board, turn, move validation, win and draw.
+- Routes `GET /stats/players` and `GET /stats/games`, with no token.
 - Routes `POST /players`, `POST /games`, `POST /games/:id/join` and `GET /games/:id`, with bearer tokens.
