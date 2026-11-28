@@ -1,7 +1,7 @@
 {
   "version": 1,
   "image": "node:24",
-  "setup": "npm install",
+  "setup": "npm ci",
   "cache": ["/home/sandbox/.npm"],
   "checks": [
     "npm run format:check",

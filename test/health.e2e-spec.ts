@@ -1,21 +1,14 @@
 import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module';
-import { applyCors } from '../src/transport/cors';
+import { createTestApp } from './test-app';
 
 describe('GET /health', () => {
   let app: INestApplication;
   let server: Server;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = moduleRef.createNestApplication();
-    applyCors(app);
-    await app.init();
+    app = await createTestApp();
     server = app.getHttpServer() as Server;
   });
 
