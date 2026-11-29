@@ -5,9 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import type { Mark } from '../domain/board';
 import { createBoard } from '../domain/board';
+import type { GameStatus } from '../domain/game-state';
 import { applyMove } from '../domain/move';
 import { GameEntity } from '../persistence/game.entity';
 import { Clock } from './clock';
@@ -17,27 +18,16 @@ const WITH_PLAYERS = { xPlayer: true, oPlayer: true };
 
 @Injectable()
 export class GamesService {
+  private readonly rematchAsked = new Map<string, Set<string>>();
+
   constructor(
     @InjectRepository(GameEntity)
     private readonly games: Repository<GameEntity>,
     private readonly clock: Clock,
   ) {}
 
-  async create(player: Player): Promise<GameEntity> {
-    const game = await this.games.save(
-      this.games.create({
-        xPlayer: player,
-        oPlayer: null,
-        status: 'waiting',
-        board: createBoard(),
-        nextTurn: 'X',
-        result: null,
-        winner: null,
-        createdAt: this.clock.now(),
-        finishedAt: null,
-      }),
-    );
-    return this.get(game.id);
+  create(player: Player): Promise<GameEntity> {
+    return this.build(player, null);
   }
 
   async get(id: string): Promise<GameEntity> {
@@ -84,6 +74,58 @@ export class GamesService {
           outcome.status === 'finished' ? this.clock.now() : game.finishedAt,
       }),
     );
+  }
+
+  async getSeated(id: string, playerId: string): Promise<GameEntity> {
+    const game = await this.get(id);
+    this.markOf(game, playerId);
+    return game;
+  }
+
+  async abandon(id: string): Promise<GameEntity | null> {
+    const abandoned = await this.games.update(
+      { id, status: In<GameStatus>(['waiting', 'active']) },
+      { status: 'abandoned', finishedAt: this.clock.now() },
+    );
+    return abandoned.affected ? this.get(id) : null;
+  }
+
+  async requestRematch(
+    id: string,
+    playerId: string,
+  ): Promise<{ offered: true } | { game: GameEntity }> {
+    const finished = await this.getSeated(id, playerId);
+    if (finished.status !== 'finished' || !finished.oPlayer) {
+      throw new ConflictException('not-finished');
+    }
+    const asked = this.rematchAsked.get(id) ?? new Set<string>();
+    asked.add(playerId);
+    this.rematchAsked.set(id, asked);
+    if (asked.size < 2) {
+      return { offered: true };
+    }
+    this.rematchAsked.delete(id);
+    return { game: await this.build(finished.oPlayer, finished.xPlayer) };
+  }
+
+  private async build(
+    xPlayer: Player,
+    oPlayer: Player | null,
+  ): Promise<GameEntity> {
+    const game = await this.games.save(
+      this.games.create({
+        xPlayer,
+        oPlayer,
+        status: oPlayer ? 'active' : 'waiting',
+        board: createBoard(),
+        nextTurn: 'X',
+        result: null,
+        winner: null,
+        createdAt: this.clock.now(),
+        finishedAt: null,
+      }),
+    );
+    return this.get(game.id);
   }
 
   private markOf(game: GameEntity, playerId: string): Mark {

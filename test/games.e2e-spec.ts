@@ -260,4 +260,125 @@ describe('games', () => {
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
   });
+
+  describe('abandoning', () => {
+    it('abandons an active game with the clock time and closes it to joins', async () => {
+      const game = await activeGame();
+
+      const abandoned = await app.get(GamesService).abandon(game.id);
+
+      expect(abandoned).toMatchObject({
+        status: 'abandoned',
+        finishedAt: FINISHED_AT,
+      });
+      const join = await request(server)
+        .post(`/games/${game.id}/join`)
+        .set(...auth(eve));
+      expect(join.status).toBe(409);
+    });
+
+    it('abandons a waiting game so nobody can join it', async () => {
+      const game = await createGame(ada);
+
+      await app.get(GamesService).abandon(game.id);
+
+      const join = await request(server)
+        .post(`/games/${game.id}/join`)
+        .set(...auth(bob));
+      expect(join.status).toBe(409);
+    });
+
+    it('leaves a finished game finished', async () => {
+      const game = await activeGame();
+      await play(game, [
+        [ada, 0],
+        [bob, 3],
+        [ada, 1],
+        [bob, 4],
+        [ada, 2],
+      ]);
+
+      expect(await app.get(GamesService).abandon(game.id)).toBeNull();
+      expect((await read(game.id)).status).toBe('finished');
+    });
+  });
+
+  describe('seats', () => {
+    it('lets a seated player through and refuses a stranger', async () => {
+      const game = await activeGame();
+      const games = app.get(GamesService);
+
+      await expect(games.getSeated(game.id, bob.id)).resolves.toMatchObject({
+        id: game.id,
+      });
+      await expect(games.getSeated(game.id, eve.id)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+    });
+  });
+
+  describe('rematch', () => {
+    const finishedGame = async (): Promise<Game> => {
+      const game = await activeGame();
+      await play(game, [
+        [ada, 0],
+        [bob, 3],
+        [ada, 1],
+        [bob, 4],
+        [ada, 2],
+      ]);
+      return game;
+    };
+
+    it('offers on the first request and swaps the seats on the second', async () => {
+      const game = await finishedGame();
+      const games = app.get(GamesService);
+
+      expect(await games.requestRematch(game.id, ada.id)).toEqual({
+        offered: true,
+      });
+      const second = await games.requestRematch(game.id, bob.id);
+
+      expect(second).toMatchObject({
+        game: {
+          status: 'active',
+          xPlayer: { id: bob.id },
+          oPlayer: { id: ada.id },
+        },
+      });
+    });
+
+    it('keeps offering when the same player asks twice', async () => {
+      const game = await finishedGame();
+      const games = app.get(GamesService);
+
+      await games.requestRematch(game.id, ada.id);
+
+      expect(await games.requestRematch(game.id, ada.id)).toEqual({
+        offered: true,
+      });
+    });
+
+    it('refuses a game that is active or abandoned', async () => {
+      const active = await activeGame();
+      const abandoned = await activeGame();
+      const games = app.get(GamesService);
+      await games.abandon(abandoned.id);
+
+      await expect(
+        games.requestRematch(active.id, ada.id),
+      ).rejects.toBeInstanceOf(ConflictException);
+      await expect(
+        games.requestRematch(abandoned.id, ada.id),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('refuses a stranger', async () => {
+      const game = await finishedGame();
+
+      await expect(
+        app.get(GamesService).requestRematch(game.id, eve.id),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+  });
 });
