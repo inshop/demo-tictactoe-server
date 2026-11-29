@@ -10,3 +10,5 @@
 - Game rules in `src/domain`: board, turn, move validation, win and draw.
 - Routes `GET /stats/players` and `GET /stats/games`, with no token.
 - Routes `POST /players`, `POST /games`, `POST /games/:id/join` and `GET /games/:id`, with bearer tokens.
+- Real-time play over socket.io on the HTTP port: `game:join`, `game:move` and `game:rematch`, answered with `game:state`, `game:over`, `game:error`, `game:opponent-left`, `game:rematch-offered` and `game:rematch-started`.
+- A game becomes abandoned when a seated player has no connection to it for longer than `LEAVE_GRACE_MS`; a player who reconnects in time keeps it.

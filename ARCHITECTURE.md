@@ -28,7 +28,7 @@ Each later task fills in its own mechanism and its `Today` line.
 
 One path: `SettingsModule` in `src/configuration/settings.module.ts` loads the settings through `@nestjs/config`. Defaults live only in `src/configuration/defaults.ts`. Parsing and validation live only in `readSettings` in `src/configuration/settings.ts`. Code reads values through `ConfigService<Settings, true>`. The settings are `PORT`, `WEB_ORIGIN`, `DATABASE_PATH` and `LEAVE_GRACE_MS`, described in `.env.example`.
 
-Today: all four settings are read; `PORT`, `WEB_ORIGIN` and `DATABASE_PATH` are used (`DATABASE_PATH` by persistence), `LEAVE_GRACE_MS` waits for its task.
+Today: all four settings are read; `PORT`, `WEB_ORIGIN` and `DATABASE_PATH` are used (`DATABASE_PATH` by persistence), `LEAVE_GRACE_MS` is used by the realtime gateway.
 
 ### HTTP API
 
@@ -44,9 +44,9 @@ Today: the `players` and `games` tables.
 
 ### Realtime gateway
 
-Not built: to be filled in by the realtime task.
+One path: `GameGateway` in `src/transport/realtime/game.gateway.ts`, registered in `RealtimeModule`, on the HTTP port. The handshake token is checked by `authenticateSocket` through `PlayersService.findByToken`. Every move goes only through `GamesService.move`, and abandoning and rematch are `GamesService` operations. The leave grace is scheduled only through `Clock.schedule`, by `LeaveTimers`. The socket.io CORS origin is set only in `applyCors`. The contract is in `docs/protocol.md`.
 
-Today: nothing.
+Today: `game:join`, `game:move` and `game:rematch` from the client, and `game:state`, `game:over`, `game:error`, `game:opponent-left`, `game:rematch-offered` and `game:rematch-started` from the server. Rematch requests are held in memory.
 
 ### Game rules
 

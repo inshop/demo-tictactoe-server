@@ -18,6 +18,8 @@ The server listens on port 3001. Check it with `curl http://localhost:3001/healt
 
 Routes: `POST /players` (returns a token), then with `Authorization: Bearer <token>` `POST /games`, `POST /games/:id/join` and `GET /games/:id`. `GET /stats/players` and `GET /stats/games?limit=` need no token. See `docs/protocol.md`.
 
+Play is real time over socket.io on the same port: connect with the token in the handshake `auth`, then `game:join`, `game:move` and `game:rematch`. The events are in `docs/protocol.md`.
+
 ## Checks
 
 CI job `checks` runs these commands, in this order:
