@@ -28,19 +28,19 @@ Each later task fills in its own mechanism and its `Today` line.
 
 One path: `SettingsModule` in `src/configuration/settings.module.ts` loads the settings through `@nestjs/config`. Defaults live only in `src/configuration/defaults.ts`. Parsing and validation live only in `readSettings` in `src/configuration/settings.ts`. Code reads values through `ConfigService<Settings, true>`. The settings are `PORT`, `WEB_ORIGIN`, `DATABASE_PATH` and `LEAVE_GRACE_MS`, described in `.env.example`.
 
-Today: all four settings are read; `PORT` and `WEB_ORIGIN` are used, `DATABASE_PATH` and `LEAVE_GRACE_MS` wait for their tasks.
+Today: all four settings are read; `PORT`, `WEB_ORIGIN` and `DATABASE_PATH` are used (`DATABASE_PATH` by persistence), `LEAVE_GRACE_MS` waits for its task.
 
 ### HTTP API
 
 One path: controllers live in `src/transport` and are registered in `HttpApiModule`. CORS is set only through `applyCors` in `src/transport/cors.ts`, which allows `WEB_ORIGIN` and no other origin. The contract is in `docs/protocol.md`.
 
-Today: `GET /health`.
+Today: `GET /health`, `POST /players`, `POST /games`, `POST /games/:id/join`, `GET /games/:id`, `GET /stats/players` and `GET /stats/games`. Game reads and writes go only through `GamesService`, and `move` is the one path for moves. Stats reads go only through `StatsService`.
 
 ### Persistence and migrations
 
-Not built: to be filled in by the persistence task.
+One path: `DatabaseModule` in `src/persistence` opens the database through `databaseOptions` in `src/persistence/database-options.ts`, at `DATABASE_PATH`. The schema comes only from the migrations listed in `databaseOptions`. Migrations run at startup, and `synchronize` is off.
 
-Today: nothing.
+Today: the `players` and `games` tables.
 
 ### Realtime gateway
 
@@ -50,6 +50,6 @@ Today: nothing.
 
 ### Game rules
 
-Not built: to be filled in by the game rules task.
+One path: pure functions in `src/domain`. `applyMove` in `src/domain/move.ts` and `findOutcome` in `src/domain/outcome.ts` decide every move, win and draw.
 
-Today: nothing.
+Today: board, turn, move validation, win and draw.

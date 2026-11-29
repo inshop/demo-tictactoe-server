@@ -5,7 +5,7 @@ The NestJS server of the tic-tac-toe demo, written in TypeScript. Its layers and
 ## Setup
 
 1. Use Node 24: `nvm use` reads `.nvmrc`.
-2. Install the dependencies: `npm install`.
+2. Install the dependencies: `npm ci`.
 3. Copy the settings: `cp .env.example .env`. `.env.example` explains each setting.
 
 ## Run locally
@@ -15,6 +15,8 @@ npm run start:dev
 ```
 
 The server listens on port 3001. Check it with `curl http://localhost:3001/health`, which answers `{"status":"ok"}`.
+
+Routes: `POST /players` (returns a token), then with `Authorization: Bearer <token>` `POST /games`, `POST /games/:id/join` and `GET /games/:id`. `GET /stats/players` and `GET /stats/games?limit=` need no token. See `docs/protocol.md`.
 
 ## Checks
 

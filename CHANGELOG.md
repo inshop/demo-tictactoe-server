@@ -5,3 +5,8 @@
 - Project base: NestJS 11 in TypeScript strict mode, Node 24, and CI job `checks` with format, lint, typecheck, unused code, structure, tests, build and smoke checks.
 - `GET /health` answers 200 with `{ "status": "ok" }`.
 - Settings `PORT`, `WEB_ORIGIN`, `DATABASE_PATH` and `LEAVE_GRACE_MS`, with their defaults in one place.
+- SQLite persistence through TypeORM and better-sqlite3 at `DATABASE_PATH`, with the `players` and `games` tables.
+- Migrations run at startup, and `synchronize` is off.
+- Game rules in `src/domain`: board, turn, move validation, win and draw.
+- Routes `GET /stats/players` and `GET /stats/games`, with no token.
+- Routes `POST /players`, `POST /games`, `POST /games/:id/join` and `GET /games/:id`, with bearer tokens.
