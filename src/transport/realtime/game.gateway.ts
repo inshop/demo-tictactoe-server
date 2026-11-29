@@ -41,7 +41,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     const { player, gameIds } = client.data;
     for (const gameId of gameIds) {
       this.leaveTimers.left(gameId, player.id, client.id, () =>
-        this.abandon(gameId),
+        this.leave(gameId),
       );
     }
   }
@@ -94,13 +94,13 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     }
   }
 
-  private async abandon(gameId: string): Promise<void> {
+  private async leave(gameId: string): Promise<void> {
     try {
-      if (await this.games.abandon(gameId)) {
+      if (await this.games.leave(gameId)) {
         this.server.to(roomOf(gameId)).emit('game:opponent-left');
       }
     } catch (error) {
-      this.logger.error(`Abandoning game ${gameId} failed`, String(error));
+      this.logger.error(`Leaving game ${gameId} failed`, String(error));
     }
   }
 }

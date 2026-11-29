@@ -19,6 +19,8 @@ const WITH_PLAYERS = { xPlayer: true, oPlayer: true };
 @Injectable()
 export class GamesService {
   private readonly rematchAsked = new Map<string, Set<string>>();
+  private readonly departed = new Set<string>();
+  private readonly rematched = new Set<string>();
 
   constructor(
     @InjectRepository(GameEntity)
@@ -90,6 +92,18 @@ export class GamesService {
     return abandoned.affected ? this.get(id) : null;
   }
 
+  async leave(id: string): Promise<boolean> {
+    if (await this.abandon(id)) {
+      return true;
+    }
+    if ((await this.get(id)).status !== 'finished' || this.rematched.has(id)) {
+      return false;
+    }
+    this.departed.add(id);
+    this.rematchAsked.delete(id);
+    return true;
+  }
+
   async requestRematch(
     id: string,
     playerId: string,
@@ -98,6 +112,9 @@ export class GamesService {
     if (finished.status !== 'finished' || !finished.oPlayer) {
       throw new ConflictException('not-finished');
     }
+    if (this.departed.has(id)) {
+      throw new ConflictException('opponent-left');
+    }
     const asked = this.rematchAsked.get(id) ?? new Set<string>();
     asked.add(playerId);
     this.rematchAsked.set(id, asked);
@@ -105,6 +122,7 @@ export class GamesService {
       return { offered: true };
     }
     this.rematchAsked.delete(id);
+    this.rematched.add(id);
     return { game: await this.build(finished.oPlayer, finished.xPlayer) };
   }
 
