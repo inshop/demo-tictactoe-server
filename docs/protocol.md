@@ -83,7 +83,7 @@ A socket.io server on the same port as the HTTP server. Clients play a game in t
 
 - `game:state`: the public state of the game, the same body as `GET /games/:id`. Sent to every socket in the room after each `game:join` and each valid `game:move`.
 - `game:over { "result": "win" | "draw", "winnerId": string | null }`: sent to the room after the `game:state` of the move that ends the game. `winnerId` is the id of the winner and `null` for a draw. The game is stored as finished, so `GET /stats/players` counts it.
-- `game:opponent-left`: sent to the room when a game is abandoned because a player has had no connection to it for longer than `LEAVE_GRACE_MS`.
+- `game:opponent-left`: sent to the room when a game is abandoned because a player has had no connection to it for longer than `LEAVE_GRACE_MS`. It is also sent for a finished game when a player has had no connection to it for that long.
 - `game:rematch-offered`: sent to the other player's sockets when one player asks for a rematch.
 - `game:rematch-started { "gameId": string }`: sent to the room when both players have asked. `gameId` is a new active game with the same two players and the seats swapped. Send `game:join` for it to get its state.
 - `game:error { "code": string, "message": string }`: sent only to the socket that sent an invalid move or request. The codes:
@@ -92,10 +92,11 @@ A socket.io server on the same port as the HTTP server. Clients play a game in t
   - `invalid-cell`: the cell is not an integer from 0 to 8.
   - `cell-taken`: the cell already holds a mark.
   - `not-finished`: a rematch of a game that is not finished, including an abandoned one.
+  - `opponent-left`: a rematch of a finished game whose opponent has left.
   - `not-player`: the sender is not seated in the game.
   - `not-found`: the game does not exist.
   - `invalid-request`: the payload is malformed.
 
 ### Leaving
 
-When the last socket of a seated player in a game closes, the server waits `LEAVE_GRACE_MS`. A `game:join` by that player in the time cancels the wait, and the player gets `game:state`. When the time runs out, a waiting or active game becomes abandoned with `finishedAt` set, `GET /stats/games` lists it as abandoned, a join over HTTP answers `409`, and the room gets `game:opponent-left`. A finished game is not changed.
+When the last socket of a seated player in a game closes, the server waits `LEAVE_GRACE_MS`. A `game:join` by that player in the time cancels the wait, and the player gets `game:state`. When the time runs out, a waiting or active game becomes abandoned with `finishedAt` set, `GET /stats/games` lists it as abandoned, a join over HTTP answers `409`, and the room gets `game:opponent-left`. A finished game stays finished and its stats do not change; the room gets `game:opponent-left`, a pending rematch request is dropped, and a later `game:rematch` on that game answers `game:error` with code `opponent-left`. A finished game whose rematch has started is not changed, and the room gets no notice for it; the game started by the rematch follows the rules above.

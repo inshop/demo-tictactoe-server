@@ -112,6 +112,37 @@ describe('realtime leaving', () => {
     expect((await listed(gameId))?.status).toBe('abandoned');
   });
 
+  it('tells the stayer of a finished game and keeps the game and stats', async () => {
+    const pair = await startPair(app, url);
+    await playCells(pair, [0, 3, 1, 4, 2]);
+    await Promise.all([
+      pair.adaSocket.next('game:over'),
+      pair.bobSocket.next('game:over'),
+    ]);
+    const bodiesOf = async (): Promise<unknown[]> => {
+      const stats = await request(serverOf(app)).get('/stats/players');
+      const game = await request(serverOf(app))
+        .get(`/games/${pair.gameId}`)
+        .set('Authorization', `Bearer ${pair.ada.token}`);
+      return [stats.body as unknown, game.body as unknown];
+    };
+    const before = await bodiesOf();
+    const scheduled = clock.whenScheduled();
+    pair.bobSocket.close();
+    await scheduled;
+
+    await clock.advance(graceMs - 1);
+    pair.adaSocket.send('game:join', { gameId: pair.gameId });
+    await pair.adaSocket.next('game:state');
+    expect(pair.adaSocket.received('game:opponent-left')).toHaveLength(0);
+
+    await clock.advance(1);
+    await pair.adaSocket.next('game:opponent-left');
+
+    expect(await bodiesOf()).toEqual(before);
+    pair.adaSocket.close();
+  });
+
   it('does not abandon a finished game', async () => {
     const pair = await startPair(app, url);
     await playCells(pair, [0, 3, 1, 4, 2]);

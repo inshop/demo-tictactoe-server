@@ -44,9 +44,9 @@ Today: the `players` and `games` tables.
 
 ### Realtime gateway
 
-One path: `GameGateway` in `src/transport/realtime/game.gateway.ts`, registered in `RealtimeModule`, on the HTTP port. The handshake token is checked by `authenticateSocket` through `PlayersService.findByToken`. Every move goes only through `GamesService.move`, and abandoning and rematch are `GamesService` operations. The leave grace is scheduled only through `Clock.schedule`, by `LeaveTimers`. The socket.io CORS origin is set only in `applyCors`. The contract is in `docs/protocol.md`.
+One path: `GameGateway` in `src/transport/realtime/game.gateway.ts`, registered in `RealtimeModule`, on the HTTP port. The handshake token is checked by `authenticateSocket` through `PlayersService.findByToken`. Every move goes only through `GamesService.move`, and leaving a game in any state (`GamesService.leave`), abandoning and rematch are `GamesService` operations. The leave grace is scheduled only through `Clock.schedule`, by `LeaveTimers`. The socket.io CORS origin is set only in `applyCors`. The contract is in `docs/protocol.md`.
 
-Today: `game:join`, `game:move` and `game:rematch` from the client, and `game:state`, `game:over`, `game:error`, `game:opponent-left`, `game:rematch-offered` and `game:rematch-started` from the server. Rematch requests are held in memory.
+Today: `game:join`, `game:move` and `game:rematch` from the client, and `game:state`, `game:over`, `game:error`, `game:opponent-left`, `game:rematch-offered` and `game:rematch-started` from the server. Rematch requests and departures from finished games are held in memory.
 
 ### Game rules
 

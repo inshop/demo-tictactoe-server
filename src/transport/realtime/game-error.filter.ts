@@ -21,6 +21,7 @@ const MESSAGES = new Map([
   ['invalid-cell', 'The cell must be a whole number from 0 to 8.'],
   ['cell-taken', 'The cell is already taken.'],
   ['not-finished', 'The game is not finished.'],
+  ['opponent-left', 'The opponent has left the game.'],
   ['not-player', 'You are not a player of this game.'],
   ['not-found', 'The game does not exist.'],
   ['invalid-request', 'The request is not valid.'],
